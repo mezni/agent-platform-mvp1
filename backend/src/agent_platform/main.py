@@ -3,6 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from agent_platform.api.router import api_router
 from agent_platform.config import get_settings
+from agent_platform.infrastructure.messaging.memory.execution_queue import (
+    InMemoryExecutionQueue,
+)
 
 settings = get_settings()
 
@@ -21,6 +24,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
 )
+
+execution_queue = InMemoryExecutionQueue()
+app.state.execution_queue = execution_queue
 
 app.include_router(api_router)
 

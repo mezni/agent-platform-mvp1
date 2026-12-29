@@ -1,7 +1,6 @@
 from uuid import uuid4
 
 import pytest
-
 from agent_platform.application.runtime.execution_context import (
     ExecutionContext,
 )

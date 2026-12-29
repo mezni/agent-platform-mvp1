@@ -43,8 +43,20 @@ Example:
 
 A successful request returns HTTP 202 and an execution with status `queued`.
 
-The execution is recorded but not processed in MVP1-06. Runtime processing
-is introduced in MVP1-07.
+The execution creation process now publishes a queue message containing the
+execution ID and tenant ID. This message can be consumed by the execution
+runtime for processing.
+
+HTTP 202 means the execution was persisted to the repository and the dispatch
+message was published to the queue successfully.
+
+HTTP 503 means the execution was persisted to the repository but the queue
+dispatch failed. The response body includes the `execution_id` and `execution_status`
+set to `queued`, allowing for manual recovery or redispatch.
+
+Dispatch recovery is currently manual; a transactional outbox pattern is not
+implemented. The execution remains in QUEUED status in the repository and can
+be redispatched manually.
 
 ## Authorization
 

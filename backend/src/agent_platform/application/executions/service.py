@@ -7,6 +7,10 @@ from agent_platform.application.executions.queries import (
     GetExecutionQuery,
     ListExecutionsQuery,
 )
+from agent_platform.application.runtime.execution_queue import (
+    ExecutionMessage,
+    ExecutionQueue,
+)
 from agent_platform.authorization import (
     AccessDeniedError,
     ActorContext,
@@ -35,10 +39,12 @@ class ExecutionService:
         agent_repository: AgentRepository,
         execution_repository: ExecutionRepository,
         authorization: AuthorizationService | None = None,
+        execution_queue: ExecutionQueue | None = None,
     ) -> None:
         self._agents = agent_repository
         self._executions = execution_repository
         self._authorization = authorization or AuthorizationService()
+        self._execution_queue = execution_queue
 
     def create(
         self,
@@ -82,6 +88,14 @@ class ExecutionService:
         )
 
         self._executions.add(execution)
+
+        if self._execution_queue is not None:
+            self._execution_queue.publish(
+                ExecutionMessage.create(
+                    execution_id=execution.id,
+                    tenant_id=execution.tenant_id,
+                )
+            )
 
         return execution
 

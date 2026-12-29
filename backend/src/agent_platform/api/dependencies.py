@@ -18,6 +18,12 @@ def get_execution_service(request: Request) -> ExecutionService:
             detail="Execution service is not configured.",
         )
 
+    # Inject the execution queue from application state
+    if not hasattr(service, "_execution_queue") or service._execution_queue is None:
+        execution_queue = getattr(request.app.state, "execution_queue", None)
+        if execution_queue is not None:
+            service._execution_queue = execution_queue
+
     return service
 
 

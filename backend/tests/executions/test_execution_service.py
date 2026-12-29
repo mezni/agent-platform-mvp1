@@ -16,7 +16,10 @@ from agent_platform.application.executions.service import (
 from agent_platform.authorization.context import ActorContext, TeamAccess
 from agent_platform.authorization.enums import Permission
 from agent_platform.domain.entities import Agent, AgentVersion, Execution
-from agent_platform.domain.enums import AgentStatus
+from agent_platform.domain.enums import AgentStatus, ExecutionStatus
+from agent_platform.infrastructure.messaging.memory.execution_queue import (
+    InMemoryExecutionQueue,
+)
 from agent_platform.infrastructure.persistence.memory.agent_repository import (
     InMemoryAgentRepository,
 )
@@ -105,9 +108,9 @@ def repositories():
 
 
 @pytest.fixture
-def service(repositories):
+def service(repositories, execution_queue):
     agents, executions, _, _ = repositories
-    return ExecutionService(agents, executions)
+    return ExecutionService(agents, executions, execution_queue=execution_queue)
 
 
 def test_create_execution_success(service, repositories):
@@ -328,3 +331,66 @@ def test_list_executions_returns_empty_without_read_permission(
     results = service.list(actor, ListExecutionsQuery())
 
     assert results == []
+
+
+@pytest.fixture
+def actor():
+    return make_actor()
+
+
+@pytest.fixture
+def execution_queue():
+    return InMemoryExecutionQueue()
+
+
+@pytest.fixture
+def execution_repository(repositories):
+    return repositories[1]
+
+
+@pytest.fixture
+def create_command():
+    return CreateExecutionCommand(agent_id=AGENT_ID, agent_version_id=VERSION_ID)
+
+
+def test_create_execution_publishes_queue_message(
+    service,
+    execution_queue,
+    create_command,
+    actor,
+):
+    execution = service.create(
+        actor=actor,
+        command=create_command,
+    )
+
+    assert execution.status == ExecutionStatus.QUEUED
+    assert execution_queue.pending_count == 1
+
+    delivery = execution_queue.receive(timeout_seconds=0.1)
+
+    assert delivery is not None
+    assert delivery.message.execution_id == execution.id
+    assert delivery.message.tenant_id == execution.tenant_id
+
+
+def test_execution_is_persisted_before_dispatch(
+    service,
+    execution_repository,
+    execution_queue,
+    create_command,
+    actor,
+):
+    execution = service.create(
+        actor=actor,
+        command=create_command,
+    )
+
+    persisted = execution_repository.get_by_id(
+        tenant_id=execution.tenant_id,
+        execution_id=execution.id,
+    )
+
+    assert persisted is not None
+    assert persisted.id == execution.id
+    assert execution_queue.pending_count == 1

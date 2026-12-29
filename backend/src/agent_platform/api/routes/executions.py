@@ -22,6 +22,9 @@ from agent_platform.application.executions.service import (
     ExecutionNotFoundError,
     ExecutionService,
 )
+from agent_platform.application.runtime.exceptions import (
+    ExecutionDispatchError,
+)
 from agent_platform.authorization import ActorContext
 
 router = APIRouter(
@@ -46,7 +49,10 @@ def create_execution(
     )
 
     try:
-        execution = service.create(actor, command)
+        execution = service.create(
+            actor=actor,
+            command=command,
+        )
     except ExecutionNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -56,6 +62,15 @@ def create_execution(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
+        ) from exc
+    except ExecutionDispatchError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "message": str(exc),
+                "execution_id": str(exc.execution_id),
+                "execution_status": "queued",
+            },
         ) from exc
 
     return ExecutionResponse.model_validate(execution)

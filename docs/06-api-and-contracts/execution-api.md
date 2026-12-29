@@ -70,7 +70,58 @@ be redispatched manually.
 ## Current limitations
 
 - Execution storage is currently in-memory.
-- Executions are not yet dispatched to a worker.
+- Executions are not yet dispatched to a worker (development lifecycle only).
 - No sandbox or AI execution engine is started.
 - PostgreSQL persistence and runtime processing are addressed in subsequent
   implementation increments.
+- The worker lifecycle (queue polling, runtime execution, shutdown) is
+  configured via FastAPI startup/shutdown events and is not a production
+  deployment pattern. For production, use a separate worker service with a
+  durable/shared queue.
+
+## Execution verification
+
+### Via API
+
+1. Submit a execution request (HTTP POST `/api/v1/executions`):
+   ```bash
+   curl -X POST http://localhost:8000/api/v1/executions \
+     -H "Content-Type: application/json" \
+     -H "X-Demo-Subject: local|alice" \
+     -d '{
+       "agent_id": "<agent-uuid>",
+       "agent_version_id": "<agent-version-uuid>"
+     }'
+   ```
+   A successful response returns HTTP 202 with an execution object whose
+   `status` is `queued`.
+
+2. Check the execution status:
+   ```bash
+   curl http://localhost:8000/api/v1/executions/{execution_id} \
+     -H "X-Demo-Subject: local|alice"
+   ```
+
+### Via pytest
+
+```python
+def test_execution_lifecycle(service, execution_queue, execution_repository, create_command, actor):
+    # Create execution - it is persisted and queued
+    execution = service.create(actor, create_command)
+    assert execution.status == ExecutionStatus.QUEUED
+    assert execution_queue.pending_count == 1
+
+    # Persistence verified before dispatch
+    persisted = execution_repository.get_by_id(
+        execution.tenant_id,
+        execution.id,
+    )
+    assert persisted is not None
+    assert execution_queue.pending_count == 1
+
+    # Dispatch via queue
+    delivery = execution_queue.receive(timeout_seconds=0.1)
+    assert delivery is not None
+    assert delivery.message.execution_id == execution.id
+    assert delivery.message.tenant_id == execution.tenant_id
+```

@@ -14,6 +14,8 @@
   - No Copilot SDK integration
   - No automatic retry policy
   - No distributed tracing or correlation IDs beyond `requested_by`
+  - In-memory queue and deterministic engine are development-only patterns;
+    production uses a separate worker service with a durable/shared queue
 
 ## Protocol
 

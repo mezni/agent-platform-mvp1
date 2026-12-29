@@ -34,8 +34,8 @@ class ExecutionWorker:
                 execution_id=message.execution_id,
                 tenant_id=message.tenant_id,
             )
-        except Exception as exc:
-            # Unexpected errors must not be acknowledged as successful.
+        except Exception as exc:  # noqa: BLE001
+            # Worker failures: reject for retry or dead-letter.
             self._queue.reject(
                 receipt_id=delivery.receipt_id,
                 requeue=True,

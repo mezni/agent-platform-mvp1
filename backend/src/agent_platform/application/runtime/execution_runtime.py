@@ -53,7 +53,8 @@ class ExecutionRuntimeService:
 
         try:
             engine_result = self._engine.execute(context)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
+            # Engine failures must transition the execution to FAILED.
             execution.fail(str(exc))
             self._execution_repository.update(execution)
 

@@ -79,6 +79,11 @@ class LocalIdentityProvider:
             TeamMembership(
                 teamId=membership.team_id,
                 roles=membership.roles,
+                permissions=tuple(
+                    permission
+                    for role_id in membership.roles
+                    for permission in self._roles[role_id].permissions
+                ),
             )
             for membership in self._memberships
             if membership.user_id == user.id

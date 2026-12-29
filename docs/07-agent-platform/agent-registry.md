@@ -122,7 +122,36 @@ The registry supports the following lifecycle operations through the `AgentRegis
 | **List** | `ListAgentsQuery` | Returns agents scoped by tenant and optionally team. |
 | **List versions** | `ListAgentVersionsQuery` | Returns all version records for a given agent. |
 
-## 10. Repository abstraction
+## 10. Identity-to-application connection
+
+Every registry operation requires a trusted `ActorContext`. The application layer derives the context from a resolved identity:
+
+```python
+from agent_platform.identity.service import IdentityService
+from agent_platform.authorization.context import ActorContext
+
+identity_service = IdentityService()
+identity = identity_service.resolve_identity(authenticated_subject)
+actor = ActorContext.from_identity(identity)
+
+# actor.tenant_id  → used as the tenant scope for the registry query
+# actor.user_id    → stored as the agent owner_id
+# actor.teams      → used for permission checks before allowing the operation
+
+agent = registry.register(
+    actor,
+    RegisterAgentCommand(
+        team_id=stable_id("team", "app"),
+        definition_path="environments/examples/agents/code-review/agent.yaml",
+    ),
+)
+```
+
+- `authenticated_subject` must come from a trusted authentication boundary (e.g., OIDC, JWT). **Do not** accept an arbitrary subject from an HTTP request body or query parameter.
+- `stable_id("team", "app")` represents a team identifier selected by the caller. The authorization service still checks membership and permissions before allowing the registry operation.
+- The HTTP authentication dependency and OIDC validation will be integrated in a later step; this example is the application-layer contract.
+
+## 11. Repository abstraction
 
 The registry depends on a `AgentRepository` protocol that abstracts the persistence layer. The protocol defines the following methods:
 
@@ -147,7 +176,7 @@ class AgentRepository(Protocol):
 
 This abstraction allows the same service code to work with different persistence implementations (in-memory, PostgreSQL, etc.) without code changes.
 
-## 11. In-memory persistence limitation
+## 12. In-memory persistence limitation
 
 The platform currently provides an **in-memory implementation** of `AgentRepository` for MVP development and testing. This implementation:
 
@@ -158,7 +187,7 @@ The platform currently provides an **in-memory implementation** of `AgentReposit
 
 **Important**: The in-memory registry is **temporary**. It does not provide durable storage and should not be used in production where agent identity, version history, and lifecycle state must survive process restarts and be shared across service instances.
 
-## 12. Planned PostgreSQL implementation
+## 13. Planned PostgreSQL implementation
 
 A production-ready PostgreSQL-backed `AgentRepository` is planned for MVP 2. The implementation will:
 
@@ -171,7 +200,7 @@ A production-ready PostgreSQL-backed `AgentRepository` is planned for MVP 2. The
 
 The PostgreSQL schema will include tables for `agents`, `agent_versions`, and supporting indexes. Migration scripts and type definitions will be provided as part of the MVP 2 roadmap.
 
-## 13. Acceptance criteria
+## 14. Acceptance criteria
 
 - [ ] Registry enforces (`tenant_id`, `slug`) uniqueness.
 - [ ] Registry computes and stores a SHA-256 definition hash at registration.

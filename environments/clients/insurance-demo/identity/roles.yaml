@@ -12,6 +12,9 @@ roles:
       - repository:read
       - repository:write
       - artifact:create
+      - agent:read
+      - agent:register
+      - agent:version:create
 
   - id: team-bi-analyst
     displayName: BI Analyst
@@ -20,6 +23,7 @@ roles:
       - repository:read
       - database:read
       - artifact:create
+      - agent:read
 
   - id: team-lead
     displayName: Team Lead
@@ -28,6 +32,8 @@ roles:
       - repository:read
       - execution:read
       - artifact:read
+      - agent:read
+      - agent:status:change
 
   - id: platform-admin
     displayName: Platform Administrator
@@ -36,3 +42,8 @@ roles:
       - identity:read
       - team:read
       - environment:read
+      - agent:read
+      - agent:register
+      - agent:version:create
+      - agent:status:change
+      - agent:archive

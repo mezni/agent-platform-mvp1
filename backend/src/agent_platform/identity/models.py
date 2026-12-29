@@ -25,6 +25,7 @@ class TeamMembership(BaseModel):
 
     team_id: str = Field(alias="teamId")
     roles: tuple[str, ...]
+    permissions: tuple[str, ...] = ()
 
 
 class IdentityContext(BaseModel):
@@ -51,6 +52,14 @@ class IdentityContext(BaseModel):
             for membership in self.memberships
             if membership.team_id == team_id
             for role in membership.roles
+        )
+
+    def permissions_for_team(self, team_id: str) -> frozenset[str]:
+        return frozenset(
+            permission
+            for membership in self.memberships
+            if membership.team_id == team_id
+            for permission in membership.permissions
         )
 
 

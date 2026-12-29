@@ -1,8 +1,10 @@
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 from agent_platform.application.registry.service import AgentRegistryService
+from agent_platform.authorization import ActorContext, TeamAccess
+from agent_platform.authorization.context import stable_id
+from agent_platform.authorization.enums import Permission
 from agent_platform.infrastructure.persistence.memory.agent_repository import (
     InMemoryAgentRepository,
 )
@@ -10,17 +12,33 @@ from agent_platform.infrastructure.persistence.memory.agent_repository import (
 
 @pytest.fixture
 def tenant_id():
-    return uuid4()
+    return stable_id("tenant", "insurance-demo")
 
 
 @pytest.fixture
 def team_id():
-    return uuid4()
+    return stable_id("team", "app")
 
 
 @pytest.fixture
-def owner_id():
-    return uuid4()
+def actor(tenant_id, team_id):
+    return ActorContext(
+        user_id=stable_id("user", "user-app-alice"),
+        tenant_id=tenant_id,
+        subject="alice",
+        teams=(
+            TeamAccess(
+                team_id=team_id,
+                permissions=frozenset(
+                    {
+                        Permission.AGENT_READ.value,
+                        Permission.AGENT_REGISTER.value,
+                        Permission.AGENT_VERSION_CREATE.value,
+                    }
+                ),
+            ),
+        ),
+    )
 
 
 @pytest.fixture

@@ -8,72 +8,106 @@ from agent_platform.application.registry.queries import (
     ListAgentVersionsQuery,
 )
 from agent_platform.application.registry.service import AgentNotFoundError
+from agent_platform.authorization import AccessDeniedError, ActorContext, TeamAccess
 
 
-def register(registry, tenant_id, team_id, owner_id, definition_path):
+def register(registry, actor, team_id, definition_path):
     return registry.register(
-        RegisterAgentCommand(
-            tenant_id=tenant_id,
-            team_id=team_id,
-            owner_id=owner_id,
-            definition_path=str(definition_path),
-        )
+        actor,
+        RegisterAgentCommand(team_id, str(definition_path)),
     )
 
 
-def test_get_agent(registry, tenant_id, team_id, owner_id, definition_path):
-    agent = register(registry, tenant_id, team_id, owner_id, definition_path)
+def test_get_agent(registry, actor, team_id, definition_path):
+    agent = register(registry, actor, team_id, definition_path)
 
-    result = registry.get(GetAgentQuery(tenant_id, agent.id))
+    result = registry.get(actor, GetAgentQuery(agent.id))
 
     assert result.id == agent.id
 
 
 def test_get_agent_from_another_tenant_is_not_found(
     registry,
-    tenant_id,
+    actor,
     team_id,
-    owner_id,
     definition_path,
 ):
-    agent = register(registry, tenant_id, team_id, owner_id, definition_path)
+    agent = register(registry, actor, team_id, definition_path)
+
+    other_tenant_actor = ActorContext(
+        user_id=uuid4(),
+        tenant_id=uuid4(),
+        subject="other-tenant-user",
+        teams=(),
+    )
 
     with pytest.raises(AgentNotFoundError):
-        registry.get(GetAgentQuery(uuid4(), agent.id))
+        registry.get(other_tenant_actor, GetAgentQuery(agent.id))
 
 
 def test_list_agents_is_tenant_scoped(
     registry,
-    tenant_id,
+    actor,
     team_id,
-    owner_id,
     definition_path,
 ):
-    register(registry, tenant_id, team_id, owner_id, definition_path)
+    register(registry, actor, team_id, definition_path)
 
-    result = registry.list(ListAgentsQuery(tenant_id))
+    assert len(registry.list(actor, ListAgentsQuery())) == 1
 
-    assert len(result) == 1
-    assert registry.list(ListAgentsQuery(uuid4())) == []
+    other_tenant_actor = ActorContext(
+        user_id=uuid4(),
+        tenant_id=uuid4(),
+        subject="other-tenant-user",
+        teams=(),
+    )
+    assert registry.list(other_tenant_actor, ListAgentsQuery()) == []
 
 
 def test_list_agents_can_be_team_scoped(
     registry,
-    tenant_id,
+    actor,
     team_id,
-    owner_id,
     definition_path,
 ):
-    register(registry, tenant_id, team_id, owner_id, definition_path)
+    register(registry, actor, team_id, definition_path)
 
-    assert len(registry.list(ListAgentsQuery(tenant_id, team_id))) == 1
-    assert registry.list(ListAgentsQuery(tenant_id, uuid4())) == []
+    assert len(registry.list(actor, ListAgentsQuery(team_id))) == 1
+
+    with pytest.raises(AccessDeniedError):
+        registry.list(actor, ListAgentsQuery(uuid4()))
 
 
-def test_list_agent_versions(registry, tenant_id, team_id, owner_id, definition_path):
-    agent = register(registry, tenant_id, team_id, owner_id, definition_path)
+def test_list_agent_versions(registry, actor, team_id, definition_path):
+    agent = register(registry, actor, team_id, definition_path)
 
-    versions = registry.list_versions(ListAgentVersionsQuery(tenant_id, agent.id))
+    versions = registry.list_versions(
+        actor,
+        ListAgentVersionsQuery(agent.id),
+    )
 
     assert len(versions) == 1
     assert versions[0].version == "1.0.0"
+
+
+def test_user_without_read_permission_cannot_read_agent(
+    registry,
+    actor,
+    tenant_id,
+    team_id,
+    definition_path,
+):
+    agent = register(registry, actor, team_id, definition_path)
+
+    read_only_denied_actor = ActorContext(
+        user_id=uuid4(),
+        tenant_id=tenant_id,
+        subject="no-read-permission",
+        teams=(
+            # Membership alone is insufficient.
+            TeamAccess(team_id, frozenset()),
+        ),
+    )
+
+    with pytest.raises(AgentNotFoundError):
+        registry.get(read_only_denied_actor, GetAgentQuery(agent.id))

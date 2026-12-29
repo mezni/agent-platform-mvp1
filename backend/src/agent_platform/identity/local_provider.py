@@ -98,17 +98,13 @@ class LocalIdentityProvider:
         path = self._identity_dir / filename
 
         if not path.is_file():
-            raise IdentityConfigurationError(
-                f"Identity configuration file not found: {path}"
-            )
+            raise IdentityConfigurationError(f"Identity configuration file not found: {path}")
 
         try:
             with path.open(encoding="utf-8") as file:
                 document = yaml.safe_load(file)
         except yaml.YAMLError as exc:
-            raise IdentityConfigurationError(
-                f"Invalid YAML configuration: {path}"
-            ) from exc
+            raise IdentityConfigurationError(f"Invalid YAML configuration: {path}") from exc
 
         if not isinstance(document, dict):
             raise IdentityConfigurationError(f"Expected YAML mapping in {path}")
@@ -177,9 +173,7 @@ class LocalIdentityProvider:
             with path.open(encoding="utf-8") as file:
                 document = yaml.safe_load(file)
         except yaml.YAMLError as exc:
-            raise IdentityConfigurationError(
-                f"Invalid team configuration: {path}"
-            ) from exc
+            raise IdentityConfigurationError(f"Invalid team configuration: {path}") from exc
 
         if not isinstance(document, dict):
             raise IdentityConfigurationError(f"Expected YAML mapping in {path}")
@@ -211,9 +205,7 @@ class LocalIdentityProvider:
             membership_key = (membership.user_id, membership.team_id)
 
             if membership_key in seen_memberships:
-                raise IdentityConfigurationError(
-                    f"Duplicate membership: {membership_key}"
-                )
+                raise IdentityConfigurationError(f"Duplicate membership: {membership_key}")
 
             seen_memberships.add(membership_key)
 

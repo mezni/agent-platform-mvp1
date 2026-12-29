@@ -65,9 +65,7 @@ def test_git_integrations_have_valid_paths():
 def test_database_integration_is_read_only():
     config = load_config()
 
-    database = next(
-        item for item in config["integrations"] if item["id"] == "insurance-postgresql"
-    )
+    database = next(item for item in config["integrations"] if item["id"] == "insurance-postgresql")
 
     assert database["type"] == "database"
     assert database["provider"] == "postgresql"
@@ -81,9 +79,7 @@ def test_documentation_sources_exist():
     config = load_config()
 
     documentation = next(
-        item
-        for item in config["integrations"]
-        if item["id"] == "insurance-documentation"
+        item for item in config["integrations"] if item["id"] == "insurance-documentation"
     )
 
     source_dir = CLIENT_DIR / documentation["source"]["path"]

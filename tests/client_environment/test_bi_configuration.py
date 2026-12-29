@@ -8,12 +8,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 BI_DIR = ROOT_DIR / "environments" / "clients" / "insurance-demo" / "databases" / "bi"
 
 BI_REPOSITORY_DIR = (
-    ROOT_DIR
-    / "environments"
-    / "clients"
-    / "insurance-demo"
-    / "repositories"
-    / "insurance-bi"
+    ROOT_DIR / "environments" / "clients" / "insurance-demo" / "repositories" / "insurance-bi"
 )
 
 
@@ -38,9 +33,7 @@ def test_bi_repository_documentation_exists() -> None:
 
 
 def test_client_registers_bi_systems() -> None:
-    config_file = (
-        ROOT_DIR / "environments" / "clients" / "insurance-demo" / "client.yaml"
-    )
+    config_file = ROOT_DIR / "environments" / "clients" / "insurance-demo" / "client.yaml"
 
     config = yaml.safe_load(config_file.read_text(encoding="utf-8"))
 

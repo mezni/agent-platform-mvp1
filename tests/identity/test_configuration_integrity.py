@@ -9,11 +9,7 @@ from agent_platform.identity.local_provider import (
 )
 
 SOURCE_DIR = (
-    Path(__file__).resolve().parents[2]
-    / "environments"
-    / "clients"
-    / "insurance-demo"
-    / "identity"
+    Path(__file__).resolve().parents[2] / "environments" / "clients" / "insurance-demo" / "identity"
 )
 
 

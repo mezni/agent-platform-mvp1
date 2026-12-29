@@ -45,3 +45,47 @@ This archive contains the **15 essential documents populated with substantive ba
 ## Document map
 
 See each Markdown file's metadata header for its ID, version, status, and owner.
+
+
+---
+
+## 7. Update the root README
+
+Add an MVP1 development section to `README.md`:
+
+```markdown
+## MVP1 — Agent Platform Development
+
+The Agent Platform backend and frontend are developed independently of
+the insurance-demo client environment.
+
+### Start platform infrastructure
+
+```bash
+./scripts/platform/up.sh
+
+
+
+
+Add this section without deleting the existing MVP0 instructions.
+
+## 8. Final configuration and execution
+
+### 8.1 Extend `.gitignore`
+
+Append:
+
+```gitignore
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+coverage/
+
+# Python tooling
+.ruff_cache/
+*.egg-info/
+
+# Local build artifacts
+dist/
+build/

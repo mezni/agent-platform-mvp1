@@ -19,9 +19,7 @@ def main() -> None:
         print(f"Tenant: {identity.tenant_id}")
 
         for membership in identity.memberships:
-            print(
-                f"  Team: {membership.team_id} | Roles: {', '.join(membership.roles)}"
-            )
+            print(f"  Team: {membership.team_id} | Roles: {', '.join(membership.roles)}")
 
 
 if __name__ == "__main__":

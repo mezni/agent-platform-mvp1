@@ -13,6 +13,7 @@ dependencies = [
     "alembic>=1.15.0",
     "psycopg[binary]>=3.2.0",
     "mcp[cli]>=2.4.1",
+    "microsoft-copilot-sdk>=2.0.16",
 ]
 
 [build-system]

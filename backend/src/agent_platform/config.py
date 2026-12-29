@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,6 +38,22 @@ class Settings(BaseSettings):
     mcp_demo_subject: str = Field(
         default="local|alice",
         validation_alias="PLATFORM_MCP_DEMO_SUBJECT",
+    )
+
+    execution_engine: Literal["deterministic", "copilot"] = Field(
+        default="deterministic",
+        validation_alias="PLATFORM_EXECUTION_ENGINE",
+    )
+
+    copilot_runtime_path: str | None = Field(
+        default=None,
+        validation_alias="PLATFORM_COPILOT_RUNTIME_PATH",
+    )
+
+    copilot_timeout_seconds: float = Field(
+        default=120.0,
+        gt=0,
+        validation_alias="PLATFORM_COPILOT_TIMEOUT_SECONDS",
     )
 
 

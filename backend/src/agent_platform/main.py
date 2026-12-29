@@ -30,8 +30,8 @@ from agent_platform.infrastructure.persistence.memory.agent_repository import (
 from agent_platform.infrastructure.persistence.memory.execution_repository import (
     InMemoryExecutionRepository,
 )
-from agent_platform.infrastructure.runtime.deterministic_engine import (
-    DeterministicExecutionEngine,
+from agent_platform.infrastructure.runtime.engine_factory import (
+    create_execution_engine,
 )
 
 
@@ -62,10 +62,14 @@ def create_app(
         authorization=authorization,
         execution_queue=queue,
     )
-
+    execution_engine = create_execution_engine(
+        settings.execution_engine,
+        copilot_runtime_path=settings.copilot_runtime_path,
+        copilot_timeout_seconds=settings.copilot_timeout_seconds,
+    )
     runtime = ExecutionRuntimeService(
         execution_repository=executions,
-        engine=DeterministicExecutionEngine(),
+        engine=execution_engine,
     )
 
     worker = ExecutionWorker(
@@ -149,6 +153,7 @@ def create_app(
     app.state.execution_service = execution_service
     app.state.worker_lifecycle = worker_lifecycle
     app.state.mcp_server = mcp_server
+    app.state.execution_engine = execution_engine
 
     app.include_router(api_router)
 

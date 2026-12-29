@@ -89,12 +89,12 @@ class CopilotExecutionEngine:
             if session is not None:
                 try:
                     await session.disconnect()
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     cleanup_errors.append(exc)
 
             try:
                 await client.stop()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 cleanup_errors.append(exc)
 
             # If execution itself is already failing, preserve that error.

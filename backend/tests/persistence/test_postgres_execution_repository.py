@@ -38,6 +38,7 @@ def make_execution(
         agent_id=uuid4(),
         agent_version_id=uuid4(),
         requested_by=uuid4(),
+        task="Test execution task",
     )
 
 

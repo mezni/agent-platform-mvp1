@@ -122,6 +122,7 @@ def test_create_execution_success(service, repositories):
         CreateExecutionCommand(
             agent_id=agent.id,
             agent_version_id=version.id,
+            task="Review the insurance contracts API.",
         ),
     )
 
@@ -151,6 +152,7 @@ def test_create_execution_requires_permission(service, repositories):
             CreateExecutionCommand(
                 agent_id=agent.id,
                 agent_version_id=version.id,
+                task="Review the insurance contracts API.",
             ),
         )
 
@@ -165,6 +167,7 @@ def test_create_execution_rejects_non_member(service, repositories):
             CreateExecutionCommand(
                 agent_id=agent.id,
                 agent_version_id=version.id,
+                task="Review the insurance contracts API.",
             ),
         )
 
@@ -187,6 +190,7 @@ def test_create_execution_rejects_disabled_agent(repositories):
             CreateExecutionCommand(
                 agent_id=disabled_agent.id,
                 agent_version_id=version.id,
+                task="Review the insurance contracts API.",
             ),
         )
 
@@ -200,6 +204,7 @@ def test_create_execution_rejects_unknown_version(service, repositories):
             CreateExecutionCommand(
                 agent_id=agent.id,
                 agent_version_id=uuid4(),
+                task="Review the insurance contracts API.",
             ),
         )
 
@@ -217,6 +222,7 @@ def test_create_execution_rejects_agent_from_another_tenant(
             CreateExecutionCommand(
                 agent_id=agent.id,
                 agent_version_id=version.id,
+                task="Review the insurance contracts API.",
             ),
         )
 
@@ -225,7 +231,7 @@ def test_get_execution_success(service, repositories):
     _, execution_repository, agent, version = repositories
     actor = make_actor()
 
-    execution = Execution(
+    execution = Execution(task="Review the insurance contracts API.",
         tenant_id=actor.tenant_id,
         team_id=agent.team_id,
         agent_id=agent.id,
@@ -245,7 +251,7 @@ def test_get_execution_success(service, repositories):
 def test_get_execution_rejects_another_tenant(service, repositories):
     _, execution_repository, agent, version = repositories
 
-    execution = Execution(
+    execution = Execution(task="Review the insurance contracts API.",
         tenant_id=TENANT_ID,
         team_id=agent.team_id,
         agent_id=agent.id,
@@ -266,7 +272,7 @@ def test_get_execution_rejects_another_tenant(service, repositories):
 def test_get_execution_requires_read_permission(service, repositories):
     _, execution_repository, agent, version = repositories
 
-    execution = Execution(
+    execution = Execution(task="Review the insurance contracts API.",
         tenant_id=TENANT_ID,
         team_id=agent.team_id,
         agent_id=agent.id,
@@ -293,7 +299,7 @@ def test_list_executions_returns_authorized_team_records(
     _, execution_repository, agent, version = repositories
     actor = make_actor()
 
-    execution = Execution(
+    execution = Execution(task="Review the insurance contracts API.",
         tenant_id=TENANT_ID,
         team_id=agent.team_id,
         agent_id=agent.id,
@@ -321,6 +327,7 @@ def test_list_executions_returns_empty_without_read_permission(
             agent_id=agent.id,
             agent_version_id=version.id,
             requested_by=USER_ID,
+            task="Review the insurance contracts API.",
         )
     )
 
@@ -350,7 +357,9 @@ def execution_repository(repositories):
 
 @pytest.fixture
 def create_command():
-    return CreateExecutionCommand(agent_id=AGENT_ID, agent_version_id=VERSION_ID)
+    return CreateExecutionCommand(
+        agent_id=AGENT_ID, agent_version_id=VERSION_ID, task="Review the insurance contracts API."
+    )
 
 
 def test_create_execution_publishes_queue_message(

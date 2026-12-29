@@ -14,7 +14,7 @@ class Execution:
     agent_id: UUID
     agent_version_id: UUID
     requested_by: UUID
-
+    task: str
     id: UUID = field(default_factory=uuid4)
     status: ExecutionStatus = ExecutionStatus.QUEUED
     created_at: datetime = field(default_factory=utc_now)
@@ -24,16 +24,30 @@ class Execution:
 
     def __post_init__(self) -> None:
         if self.created_at.tzinfo is None:
-            raise InvalidExecutionTransitionError("Execution timestamp must be timezone-aware.")
+            raise InvalidExecutionTransitionError("Execution created_at must be timezone-aware.")
+
+        if not self.task or not self.task.strip():
+            raise InvalidExecutionTransitionError("Execution task cannot be empty.")
+
+        if len(self.task) > 10_000:
+            raise InvalidExecutionTransitionError("Execution task cannot exceed 10000 characters.")
+
+        self.task = self.task.strip()
 
     def start(self) -> None:
-        self._ensure_status(ExecutionStatus.QUEUED)
+        if self.status != ExecutionStatus.QUEUED:
+            raise InvalidExecutionTransitionError(
+                f"Cannot start execution from status: {self.status.value}"
+            )
 
         self.status = ExecutionStatus.RUNNING
         self.started_at = utc_now()
 
     def succeed(self) -> None:
-        self._ensure_status(ExecutionStatus.RUNNING)
+        if self.status != ExecutionStatus.RUNNING:
+            raise InvalidExecutionTransitionError(
+                f"Cannot complete execution from status: {self.status.value}"
+            )
 
         self.status = ExecutionStatus.SUCCEEDED
         self.completed_at = utc_now()
@@ -44,14 +58,14 @@ class Execution:
             ExecutionStatus.RUNNING,
         }:
             raise InvalidExecutionTransitionError(
-                f"Cannot fail an execution in state '{self.status}'."
+                f"Cannot fail execution from status: {self.status.value}"
             )
 
-        if not reason.strip():
+        if not reason or not reason.strip():
             raise InvalidExecutionTransitionError("Failure reason cannot be empty.")
 
         self.status = ExecutionStatus.FAILED
-        self.failure_reason = reason
+        self.failure_reason = reason.strip()[:2000]
         self.completed_at = utc_now()
 
     def cancel(self) -> None:
@@ -60,14 +74,8 @@ class Execution:
             ExecutionStatus.RUNNING,
         }:
             raise InvalidExecutionTransitionError(
-                f"Cannot cancel an execution in state '{self.status}'."
+                f"Cannot cancel execution from status: {self.status.value}"
             )
 
         self.status = ExecutionStatus.CANCELLED
         self.completed_at = utc_now()
-
-    def _ensure_status(self, expected: ExecutionStatus) -> None:
-        if self.status != expected:
-            raise InvalidExecutionTransitionError(
-                f"Expected state '{expected}', got '{self.status}'."
-            )

@@ -7,7 +7,7 @@ from agent_platform.domain.exceptions import InvalidExecutionTransitionError
 
 
 def create_execution() -> Execution:
-    return Execution(
+    return Execution(task="Review the insurance contracts API.",
         tenant_id=uuid4(),
         team_id=uuid4(),
         agent_id=uuid4(),

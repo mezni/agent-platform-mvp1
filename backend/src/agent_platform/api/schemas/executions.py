@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from agent_platform.domain.enums import ExecutionStatus
 
@@ -11,6 +11,17 @@ class CreateExecutionRequest(BaseModel):
 
     agent_id: UUID
     agent_version_id: UUID
+    task: str = Field(min_length=1, max_length=10_000)
+
+    @field_validator("task")
+    @classmethod
+    def validate_task(cls, value: str) -> str:
+        normalized = value.strip()
+
+        if not normalized:
+            raise ValueError("Task cannot be empty.")
+
+        return normalized
 
 
 class ExecutionResponse(BaseModel):

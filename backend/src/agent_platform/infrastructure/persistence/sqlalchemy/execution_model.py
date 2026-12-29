@@ -32,6 +32,10 @@ class ExecutionModel(Base):
         Uuid(as_uuid=True),
         nullable=False,
     )
+    task: Mapped[str] = mapped_column(
+        String(10_000),
+        nullable=False,
+    )
 
     status: Mapped[str] = mapped_column(
         String(32),

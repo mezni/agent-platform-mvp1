@@ -29,6 +29,7 @@ class PostgresExecutionRepository(ExecutionRepository):
                 agent_id=execution.agent_id,
                 agent_version_id=execution.agent_version_id,
                 requested_by=execution.requested_by,
+                task=execution.task,
                 status=execution.status.value,
                 created_at=execution.created_at,
                 started_at=execution.started_at,

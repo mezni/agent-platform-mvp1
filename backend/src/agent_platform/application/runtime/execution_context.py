@@ -10,3 +10,4 @@ class ExecutionContext:
     agent_id: UUID
     agent_version_id: UUID
     requested_by: UUID
+    task: str

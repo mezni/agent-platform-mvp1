@@ -39,6 +39,7 @@ def test_execution_pipeline_completes_execution() -> None:
         agent_id=uuid4(),
         agent_version_id=uuid4(),
         requested_by=uuid4(),
+        task="Test execution task",
     )
 
     repository = InMemoryExecutionRepository()

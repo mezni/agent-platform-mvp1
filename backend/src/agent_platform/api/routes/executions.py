@@ -46,6 +46,7 @@ def create_execution(
     command = CreateExecutionCommand(
         agent_id=request.agent_id,
         agent_version_id=request.agent_version_id,
+        task=request.task,
     )
 
     try:

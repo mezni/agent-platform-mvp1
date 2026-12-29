@@ -85,6 +85,7 @@ class ExecutionService:
             agent_id=agent.id,
             agent_version_id=version.id,
             requested_by=actor.user_id,
+            task=command.task,
         )
 
         self._executions.add(execution)

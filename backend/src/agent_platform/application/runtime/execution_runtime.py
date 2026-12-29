@@ -46,6 +46,7 @@ class ExecutionRuntimeService:
             agent_id=execution.agent_id,
             agent_version_id=execution.agent_version_id,
             requested_by=execution.requested_by,
+            task=execution.task,
         )
 
         try:

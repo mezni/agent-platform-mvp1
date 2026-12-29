@@ -4,8 +4,12 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 
+from agent_platform.application.executions.commands import (
+    CreateExecutionCommand,
+)
 from agent_platform.application.executions.queries import GetExecutionQuery
 from agent_platform.application.executions.service import (
+    AgentNotExecutableError,
     ExecutionNotFoundError,
     ExecutionService,
 )
@@ -13,6 +17,7 @@ from agent_platform.application.mcp_gateway.contracts import (
     AgentDetails,
     AgentSummary,
     ExecutionDetails,
+    ExecutionSubmission,
     GetAgentRequest,
     GetExecutionRequest,
     InvokeAgentRequest,
@@ -26,6 +31,10 @@ from agent_platform.application.registry.service import (
     AgentNotFoundError,
     AgentRegistryService,
 )
+from agent_platform.application.runtime.exceptions import (
+    ExecutionDispatchError,
+)
+from agent_platform.authorization import ActorContext
 from agent_platform.infrastructure.mcp.actor_resolver import (
     ActorResolver,
     McpAuthenticationError,
@@ -38,12 +47,6 @@ def register_mcp_tools(
     execution_service: ExecutionService,
     actor_resolver: ActorResolver,
 ) -> None:
-    """Register the Agent Platform MCP tools.
-
-    The actor is resolved from the authenticated MCP request context.
-    Identity information is never accepted as a tool argument.
-    """
-
     def resolve_actor(ctx: Context) -> ActorContext:
         try:
             return actor_resolver(ctx)
@@ -54,7 +57,6 @@ def register_mcp_tools(
         ctx: Context,
         team_id: UUID | None = None,
     ) -> list[AgentSummary]:
-        """List agents available to the authenticated user."""
         request = ListAgentsRequest(team_id=team_id)
         actor = resolve_actor(ctx)
 
@@ -69,7 +71,6 @@ def register_mcp_tools(
         ctx: Context,
         agent_id: UUID,
     ) -> AgentDetails:
-        """Retrieve an agent accessible to the authenticated user."""
         request = GetAgentRequest(agent_id=agent_id)
         actor = resolve_actor(ctx)
 
@@ -79,67 +80,91 @@ def register_mcp_tools(
                 GetAgentQuery(agent_id=request.agent_id),
             )
         except AgentNotFoundError as exc:
-            raise ToolError("Agent not found or not accessible.") from exc
+            raise ToolError("Agent not found or access denied.") from exc
 
-        return AgentDetails.model_validate(agent, from_attributes=True)
+        return AgentDetails.model_validate(
+            agent,
+            from_attributes=True,
+        )
 
     def invoke_agent(
         ctx: Context,
         agent_id: UUID,
         agent_version_id: UUID,
         task: str,
-    ) -> str:
-        """Submit a task to an agent for asynchronous execution."""
-        # Validate the public MCP contract, including task length and content.
-        InvokeAgentRequest(
+    ) -> ExecutionSubmission:
+        request = InvokeAgentRequest(
             agent_id=agent_id,
             agent_version_id=agent_version_id,
             task=task,
         )
+        actor = resolve_actor(ctx)
 
-        # Resolve identity even though execution submission is not wired yet.
-        resolve_actor(ctx)
+        try:
+            execution = execution_service.create(
+                actor=actor,
+                command=CreateExecutionCommand(
+                    agent_id=request.agent_id,
+                    agent_version_id=request.agent_version_id,
+                    task=request.task,
+                ),
+            )
+        except ExecutionNotFoundError as exc:
+            raise ToolError("Agent or agent version not found, or access denied.") from exc
+        except AgentNotExecutableError as exc:
+            raise ToolError("The requested agent is not executable.") from exc
+        except ExecutionDispatchError as exc:
+            raise ToolError(
+                "Execution was created but could not be dispatched. "
+                f"Execution ID: {exc.execution_id}"
+            ) from exc
 
-        raise ToolError(
-            "Agent invocation is not available yet. "
-            "Task persistence must be implemented before execution can be submitted."
+        return ExecutionSubmission(
+            execution_id=execution.id,
+            status=execution.status,
         )
 
     def get_execution(
         ctx: Context,
         execution_id: UUID,
     ) -> ExecutionDetails:
-        """Retrieve an execution accessible to the authenticated user."""
         request = GetExecutionRequest(execution_id=execution_id)
         actor = resolve_actor(ctx)
 
         try:
             execution = execution_service.get(
                 actor,
-                GetExecutionQuery(execution_id=request.execution_id),
+                GetExecutionQuery(
+                    execution_id=request.execution_id,
+                ),
             )
         except ExecutionNotFoundError as exc:
-            raise ToolError("Execution not found or not accessible.") from exc
+            raise ToolError("Execution not found or access denied.") from exc
 
-        return ExecutionDetails.model_validate(
-            execution,
-            from_attributes=True,
+        return ExecutionDetails(
+            execution_id=execution.id,
+            status=execution.status,
+            agent_id=execution.agent_id,
+            agent_version_id=execution.agent_version_id,
+            team_id=execution.team_id,
+            requested_by=execution.requested_by,
+            created_at=execution.created_at,
+            started_at=execution.started_at,
+            completed_at=execution.completed_at,
+            failure_reason=execution.failure_reason,
         )
 
     server.add_tool(
         list_agents,
         name="list_agents",
-        description=(
-            "List agents accessible to the authenticated user. "
-            "An optional team filter can narrow the results."
-        ),
+        description=("List agents accessible to the authenticated developer."),
         structured_output=True,
     )
 
     server.add_tool(
         get_agent,
         name="get_agent",
-        description="Retrieve details of an authorized agent.",
+        description=("Retrieve details of an accessible agent."),
         structured_output=True,
     )
 
@@ -147,14 +172,16 @@ def register_mcp_tools(
         invoke_agent,
         name="invoke_agent",
         description=(
-            "Submit a task to an authorized agent version. "
-            "Currently unavailable until task persistence is implemented."
+            "Submit a task to an authorized agent version for "
+            "asynchronous execution. Returns the execution identifier "
+            "and initial status."
         ),
+        structured_output=True,
     )
 
     server.add_tool(
         get_execution,
         name="get_execution",
-        description="Retrieve the status and details of an accessible execution.",
+        description=("Retrieve the status and details of an accessible execution."),
         structured_output=True,
     )

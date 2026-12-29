@@ -1,82 +1,76 @@
 # Execution Runtime
 
-| Field | Value |
-|---|---|
-| Document ID | AP-AGENT-002 |
-| Version | 1.0.0 |
-| Status | Draft |
-| Owner | Runtime Engineering |
-| Last updated | 2026-12-28 |
+## Responsibilities
 
-## 1. Purpose
+- **Runtime orchestration and lifecycle transitions**: Managing the state machine of executions from creation through completion (succeeded, failed, cancelled).
+- **Execution context fields**: Tracking `tenant_id`, `team_id`, `agent_id`, `agent_version_id`, `requested_by`, `status`, `created_at`, `started_at`, `completed_at`, and `failure_reason`.
+- **Execution engine interface**: Defining the contract for what an execution engine must implement (create, get, list, update, status transitions).
+- **Deterministic engine as a development implementation**: An in-memory repository that persists status transitions for testing and development, without durable queue recovery.
+- **Tenant-scoped execution lookup**: All repository operations scope executions by `tenant_id`, ensuring isolation between tenants.
+- **Persistence of terminal states**: `succeeded`, `failed`, and `cancelled` states are persisted and serve as terminal states that no longer transition.
+- **Current limitations**:
+  - No durable queue recovery (in-memory only, data lost on restart)
+  - No sandbox (execution environment not provided)
+  - No Copilot SDK integration
+  - No automatic retry policy
+  - No distributed tracing or correlation IDs beyond `requested_by`
 
-The Execution Runtime is the platform component responsible for managing the lifecycle and resources of an agent execution. It is distinct from the AI Execution Engine, which adapts a specific SDK or framework to run the agent logic.
+## Protocol
 
-## 2. Responsibilities
+The `ExecutionRepository` protocol defines the contract:
 
-- Accept a durable execution request from the worker/Execution Manager.
-- Resolve and validate immutable agent package version.
-- Establish execution context and correlation identifiers.
-- Provision and destroy the per-execution sandbox.
-- Configure resource, timeout, filesystem, and egress limits.
-- Start and supervise the AI Execution Engine adapter.
-- Provide authorized tool-call routing.
-- Track status, heartbeat, cancellation, timeout, and retry.
-- Collect structured results and candidate artifacts.
-- Persist lifecycle events and cost/usage observations.
-- Revoke temporary credentials and clean up resources.
+```python
+class ExecutionRepository(Protocol):
+    def add(self, execution: Execution) -> None: ...
+    def get_by_id(self, tenant_id: UUID, execution_id: UUID) -> Execution | None: ...
+    def list_by_scope(self, tenant_id: UUID, team_ids: frozenset[UUID]) -> list[Execution]: ...
+    def update(self, execution: Execution) -> None: ...
+```
 
-## 3. Explicit non-responsibilities
+## In-Memory Implementation
 
-The runtime does not:
-- decide user identity based solely on agent input;
-- grant permissions because an agent requests them;
-- store long-term business truth in an SDK session;
-- own the authoritative agent catalog;
-- publish artifacts without an Artifact Publisher authorization decision;
-- expose platform secrets to the sandbox.
+`InMemoryExecutionRepository` persists executions in a dictionary with `RLock` for thread safety. Key behaviors:
 
-## 4. Runtime and engine separation
+- `add`: Raises `ValueError` if execution already exists
+- `get_by_id`: Scopes by both `tenant_id` and `execution_id`
+- `list_by_scope`: Filters by `tenant_id` and `team_ids`
+- `update`: 
+  - Raises `ValueError` if execution does not exist
+  - Raises `ValueError` if `tenant_id` is being changed
+  - Atomically replaces the execution in the dictionary
 
-**Execution Runtime:** manages process/container lifecycle, state, isolation, resources, cancellation, recovery, and cleanup.
+## PostgreSQL Implementation
 
-**AI Execution Engine:** invokes the selected SDK/framework, supplies approved instructions and context, receives model/tool events, and returns structured outputs.
+`PostgresExecutionRepository` uses the existing `ExecutionModel` ORM and session factory:
 
-Define an `ExecutionEngine` interface so the Copilot SDK can be replaced or supplemented without rewriting the runtime. Validate the Copilot SDK's supported authentication and hosting model before pilot commitment.
+- `update`: Finds the row by both `execution.id` and `execution.tenant_id`, then updates `status`, `started_at`, `completed_at`, and `failure_reason`
+- Raises `ValueError` if the execution does not exist
+- Commits the transaction
 
-## 5. Sandbox baseline
+Uses the same `_to_domain` and `_ensure_*` helper methods already defined in the repository.
 
-Each execution receives a fresh isolated sandbox. Baseline controls:
-- non-root execution where possible;
-- read-only base image and bounded writable workspace;
-- CPU, memory, process, disk, and wall-clock limits;
-- restricted outbound network with explicit allowlists;
-- no Docker socket or host filesystem mount;
-- no privileged mode;
-- short-lived scoped credentials only when required;
-- secret redaction and no credential persistence;
-- cleanup on every terminal path.
+## Implementation Notes
 
-A local Docker sandbox is suitable for development and demo validation but must not be assumed to provide the same isolation guarantees as a hardened production sandbox service.
+1. **In-memory repository attribute**: The `update()` implementation uses `_executions` (the actual dictionary name defined in `InMemoryExecutionRepository`).
 
-## 6. Reliability
+2. **PostgreSQL repository**: Implement `update()` using the existing `ExecutionModel` ORM model and session factory. Do not replace the repository or change the existing API persistence wiring.
 
-The runtime must support:
-- idempotent start requests;
-- durable state transitions;
-- worker lease/heartbeat;
-- cancellation propagation;
-- bounded retry and recovery;
-- timeout enforcement;
-- orphaned sandbox detection;
-- cleanup retries and operational alerts.
+3. The runtime should remain independent of FastAPI, PostgreSQL-specific models, and Copilot SDK.
 
-Queue delivery is assumed at-least-once. Runtime handlers must tolerate duplicate messages.
+4. The `update` method on the protocol was added to support persisting status transitions, which is essential for the execution lifecycle (start → running → succeeded/failed/cancelled).
 
-## 7. Observability
+## Field Mapping (ORM → Domain)
 
-Propagate trace context across API, queue, worker, runtime, engine, sandbox instrumentation, and connectors. Record execution lifecycle events, tool-call metadata, policy decisions, and resource usage. Avoid capturing full prompts or sensitive payloads by default; enable content capture only after masking, access, and retention controls are validated.
-
-## 8. MVP 1 boundary
-
-MVP 1 implements one local execution worker, one supported engine adapter, Docker-based sandboxing, durable execution status, basic cancellation/timeout, tool-call trace, artifact collection, and deterministic cleanup. Advanced scheduling, autoscaling, multi-engine routing, and complex orchestration are later increments.
+| Model Field       | Domain Field         |
+|-------------------|----------------------|
+| `id`              | `execution.id`       |
+| `tenant_id`       | `execution.tenant_id`|
+| `team_id`         | `execution.team_id`  |
+| `agent_id`        | `execution.agent_id` |
+| `agent_version_id`| `execution.agent_version_id` |
+| `requested_by`    | `execution.requested_by` |
+| `status` (int)    | `ExecutionStatus(model.status)` |
+| `created_at`      | `execution.created_at` |
+| `started_at`      | `execution.started_at` |
+| `completed_at`    | `execution.completed_at` |
+| `failure_reason`  | `execution.failure_reason` |

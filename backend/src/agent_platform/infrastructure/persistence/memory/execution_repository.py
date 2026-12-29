@@ -26,6 +26,18 @@ class InMemoryExecutionRepository(ExecutionRepository):
 
             return execution
 
+    def update(self, execution: Execution) -> None:
+        with self._lock:
+            existing = self._executions.get(execution.id)
+
+            if existing is None:
+                raise ValueError("Execution does not exist")
+
+            if existing.tenant_id != execution.tenant_id:
+                raise ValueError("Execution tenant cannot be changed")
+
+            self._executions[execution.id] = execution
+
     def list_by_scope(
         self,
         tenant_id: UUID,

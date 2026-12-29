@@ -18,3 +18,7 @@ class ExecutionRepository(Protocol):
         tenant_id: UUID,
         team_ids: frozenset[UUID],
     ) -> list[Execution]: ...
+
+    def update(self, execution: Execution) -> None:
+        """Persist changes to an existing execution."""
+        ...

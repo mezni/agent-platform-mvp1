@@ -102,6 +102,25 @@ class PostgresExecutionRepository(ExecutionRepository):
             return value.replace(tzinfo=UTC)
         return value
 
+    def update(self, execution: Execution) -> None:
+        with self._session_factory() as session:
+            statement = select(ExecutionModel).where(
+                ExecutionModel.id == execution.id,
+                ExecutionModel.tenant_id == execution.tenant_id,
+            )
+
+            model = session.scalar(statement)
+
+            if model is None:
+                raise ValueError("Execution does not exist")
+
+            model.status = execution.status.value
+            model.started_at = execution.started_at
+            model.completed_at = execution.completed_at
+            model.failure_reason = execution.failure_reason
+
+            session.commit()
+
     @staticmethod
     def _ensure_optional_aware(value: datetime | None) -> datetime | None:
         if value is None:

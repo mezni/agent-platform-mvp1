@@ -1,4 +1,5 @@
 import pytest
+
 from agent_platform.application.mcp_gateway.tool_catalog import (
     MCP_TOOL_CATALOG,
     get_tool_definition,

@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+
 from agent_platform.agent_definition import (
     AgentDefinitionLoadError,
     AgentDefinitionValidationError,

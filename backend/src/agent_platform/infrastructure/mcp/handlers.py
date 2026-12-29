@@ -34,7 +34,7 @@ from agent_platform.application.registry.service import (
 from agent_platform.application.runtime.exceptions import (
     ExecutionDispatchError,
 )
-from agent_platform.authorization import ActorContext
+from agent_platform.authorization import AccessDeniedError, ActorContext
 from agent_platform.infrastructure.mcp.actor_resolver import (
     ActorResolver,
     McpAuthenticationError,
@@ -60,12 +60,17 @@ def register_mcp_tools(
         request = ListAgentsRequest(team_id=team_id)
         actor = resolve_actor(ctx)
 
-        agents = registry_service.list(
-            actor,
-            ListAgentsQuery(team_id=request.team_id),
-        )
+        try:
+            agents = registry_service.list(
+                actor,
+                ListAgentsQuery(team_id=request.team_id),
+            )
+        except AccessDeniedError as exc:
+            raise ToolError("Team not found or access denied.") from exc
 
-        return [AgentSummary.model_validate(agent, from_attributes=True) for agent in agents]
+        return [
+            AgentSummary.model_validate(agent, from_attributes=True) for agent in agents
+        ]
 
     def get_agent(
         ctx: Context,
@@ -110,7 +115,9 @@ def register_mcp_tools(
                 ),
             )
         except ExecutionNotFoundError as exc:
-            raise ToolError("Agent or agent version not found, or access denied.") from exc
+            raise ToolError(
+                "Agent or agent version not found, or access denied."
+            ) from exc
         except AgentNotExecutableError as exc:
             raise ToolError("The requested agent is not executable.") from exc
         except ExecutionDispatchError as exc:

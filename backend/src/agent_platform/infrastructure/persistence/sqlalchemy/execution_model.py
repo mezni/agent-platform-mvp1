@@ -2,7 +2,6 @@ from datetime import datetime
 from uuid import UUID
 
 from agent_platform.infrastructure.persistence.sqlalchemy.base import Base
-
 from sqlalchemy import CheckConstraint, DateTime, Index, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 

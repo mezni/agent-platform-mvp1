@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 import pytest
+
 from agent_platform.application.registry.commands import RegisterAgentCommand
 from agent_platform.application.registry.queries import (
     GetAgentQuery,

@@ -28,7 +28,7 @@ MCP_TOOL_CATALOG: tuple[MCPToolDefinition, ...] = (
     ),
     MCPToolDefinition(
         name="get_agent",
-        description=("Retrieve the details of an agent accessible to the authenticated developer."),
+        description=("Retrieve agent details for the authenticated developer."),
         input_model=GetAgentRequest,
     ),
     MCPToolDefinition(

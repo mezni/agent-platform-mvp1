@@ -1,6 +1,7 @@
 from uuid import UUID, uuid4
 
 import pytest
+
 from agent_platform.application.executions.commands import (
     CreateExecutionCommand,
 )
@@ -362,7 +363,9 @@ def execution_repository(repositories):
 @pytest.fixture
 def create_command():
     return CreateExecutionCommand(
-        agent_id=AGENT_ID, agent_version_id=VERSION_ID, task="Review the insurance contracts API."
+        agent_id=AGENT_ID,
+        agent_version_id=VERSION_ID,
+        task="Review the insurance contracts API.",
     )
 
 

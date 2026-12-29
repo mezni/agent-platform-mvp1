@@ -28,7 +28,8 @@ class Settings(BaseSettings):
 
     identity_dir: Path = Field(
         default=(
-            Path(__file__).resolve().parents[3] / "environments/clients/insurance-demo/identity"
+            Path(__file__).resolve().parents[3]
+            / "environments/clients/insurance-demo/identity"
         ),
         validation_alias="PLATFORM_IDENTITY_DIR",
     )

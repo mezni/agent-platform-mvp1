@@ -12,18 +12,6 @@ from insurance_contracts.domain.contract import (
 from insurance_contracts.domain.exceptions import ContractNotRenewableError
 
 
-def test_cancelled_contract_cannot_be_renewed(
-    renewable_contract: InsuranceContract,
-) -> None:
-    cancelled = replace(
-        renewable_contract,
-        status=ContractStatus.CANCELLED,
-    )
-
-    with pytest.raises(ContractNotRenewableError):
-        cancelled.renew(reference_date=date(2026, 12, 1))
-
-
 @pytest.fixture
 def renewable_contract() -> InsuranceContract:
     return InsuranceContract(
@@ -69,8 +57,6 @@ def test_contract_is_not_renewable_outside_renewal_window(
 def test_cancelled_contract_cannot_be_renewed(
     renewable_contract: InsuranceContract,
 ) -> None:
-    from dataclasses import replace
-
     cancelled = replace(
         renewable_contract,
         status=ContractStatus.CANCELLED,

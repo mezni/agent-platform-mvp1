@@ -33,7 +33,9 @@ class Agent:
             raise InvalidAgentError("Agent name cannot exceed 100 characters.")
 
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", self.slug):
-            raise InvalidAgentError("Agent slug must use lowercase letters, numbers, and hyphens.")
+            raise InvalidAgentError(
+                "Agent slug must use lowercase letters, numbers, and hyphens."
+            )
 
         if len(self.description) > 1000:
             raise InvalidAgentError("Agent description cannot exceed 1000 characters.")

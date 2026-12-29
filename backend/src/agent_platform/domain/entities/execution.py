@@ -24,13 +24,17 @@ class Execution:
 
     def __post_init__(self) -> None:
         if self.created_at.tzinfo is None:
-            raise InvalidExecutionTransitionError("Execution created_at must be timezone-aware.")
+            raise InvalidExecutionTransitionError(
+                "Execution created_at must be timezone-aware."
+            )
 
         if not self.task or not self.task.strip():
             raise InvalidExecutionTransitionError("Execution task cannot be empty.")
 
         if len(self.task) > 10_000:
-            raise InvalidExecutionTransitionError("Execution task cannot exceed 10000 characters.")
+            raise InvalidExecutionTransitionError(
+                "Execution task cannot exceed 10000 characters."
+            )
 
         self.task = self.task.strip()
 

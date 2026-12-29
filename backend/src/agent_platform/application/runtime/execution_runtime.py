@@ -34,7 +34,9 @@ class ExecutionRuntimeService:
             raise ValueError("Execution not found")
 
         if execution.status != ExecutionStatus.QUEUED:
-            raise ValueError(f"Execution cannot start from status: {execution.status.value}")
+            raise ValueError(
+                f"Execution cannot start from status: {execution.status.value}"
+            )
 
         execution.start()
         self._execution_repository.update(execution)

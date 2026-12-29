@@ -40,7 +40,9 @@ class AgentHook(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     event: HookEvent
-    handler: str = Field(min_length=1, max_length=200, pattern=r"^[a-zA-Z_][a-zA-Z0-9_.]*$")
+    handler: str = Field(
+        min_length=1, max_length=200, pattern=r"^[a-zA-Z_][a-zA-Z0-9_.]*$"
+    )
 
 
 class AgentExecutionConfig(BaseModel):

@@ -1,6 +1,7 @@
 from threading import Event
 
 import pytest
+
 from agent_platform.application.runtime.worker_runner import (
     ExecutionWorkerRunner,
 )

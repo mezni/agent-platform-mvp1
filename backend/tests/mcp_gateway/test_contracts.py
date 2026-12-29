@@ -1,13 +1,14 @@
 from uuid import uuid4
 
 import pytest
+from pydantic import ValidationError
+
 from agent_platform.application.mcp_gateway.contracts import (
     GetAgentRequest,
     GetExecutionRequest,
     InvokeAgentRequest,
     ListAgentsRequest,
 )
-from pydantic import ValidationError
 
 
 def test_list_agents_request_accepts_optional_team() -> None:

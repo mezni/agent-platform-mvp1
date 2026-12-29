@@ -1,11 +1,12 @@
 from unittest.mock import Mock
 
 import anyio
+from mcp.server import MCPServer
+
 from agent_platform.application.mcp_gateway.tool_catalog import (
     MCP_TOOL_CATALOG,
 )
 from agent_platform.infrastructure.mcp.handlers import register_mcp_tools
-from mcp.server import MCPServer
 
 
 def build_server() -> MCPServer:

@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+
 from agent_platform.application.registry.service import AgentRegistryService
 from agent_platform.authorization import ActorContext, TeamAccess
 from agent_platform.authorization.context import stable_id

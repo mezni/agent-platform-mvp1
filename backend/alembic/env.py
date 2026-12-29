@@ -1,10 +1,13 @@
 from logging.config import fileConfig
 
+from sqlalchemy import engine_from_config, pool
+
 from agent_platform.config import get_settings
-from agent_platform.infrastructure.persistence.sqlalchemy import execution_model  # noqa: F401
+from agent_platform.infrastructure.persistence.sqlalchemy import (
+    execution_model,  # noqa: F401
+)
 from agent_platform.infrastructure.persistence.sqlalchemy.base import Base
 from alembic import context
-from sqlalchemy import engine_from_config, pool
 
 config = context.config
 

@@ -2,6 +2,8 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
+from fastapi.testclient import TestClient
+
 from agent_platform.authorization.context import stable_id
 from agent_platform.config import Settings
 from agent_platform.domain.entities import Agent, AgentVersion
@@ -9,7 +11,6 @@ from agent_platform.infrastructure.persistence.memory.execution_repository impor
     InMemoryExecutionRepository,
 )
 from agent_platform.main import create_app
-from fastapi.testclient import TestClient
 
 
 @pytest.fixture

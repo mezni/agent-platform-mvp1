@@ -1,14 +1,15 @@
 from uuid import uuid4
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
 from agent_platform.domain.entities import Execution
 from agent_platform.domain.enums import ExecutionStatus
 from agent_platform.infrastructure.persistence.sqlalchemy.base import Base
 from agent_platform.infrastructure.persistence.sqlalchemy.execution_repository import (
     PostgresExecutionRepository,
 )
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 
 def create_test_repository():

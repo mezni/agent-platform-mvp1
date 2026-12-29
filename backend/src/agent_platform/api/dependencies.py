@@ -6,6 +6,7 @@ from agent_platform.identity.local_provider import (
     DisabledIdentityError,
     UnknownIdentityError,
 )
+from agent_platform.identity.service import IdentityService
 
 
 def get_execution_service(request: Request) -> ExecutionService:

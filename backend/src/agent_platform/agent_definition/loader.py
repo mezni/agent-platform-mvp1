@@ -17,7 +17,9 @@ def load_agent_definition(path: str | Path) -> AgentDefinition:
     try:
         raw_content = definition_path.read_text(encoding="utf-8")
     except OSError as exc:
-        raise AgentDefinitionLoadError(f"Cannot read agent definition: {definition_path}") from exc
+        raise AgentDefinitionLoadError(
+            f"Cannot read agent definition: {definition_path}"
+        ) from exc
 
     try:
         data: Any = yaml.safe_load(raw_content)
@@ -32,4 +34,6 @@ def load_agent_definition(path: str | Path) -> AgentDefinition:
     try:
         return AgentDefinition.model_validate(data)
     except ValidationError as exc:
-        raise AgentDefinitionValidationError(f"Agent definition validation failed: {exc}") from exc
+        raise AgentDefinitionValidationError(
+            f"Agent definition validation failed: {exc}"
+        ) from exc

@@ -17,7 +17,9 @@ class InMemoryAgentRepository(AgentRepository):
                 raise ValueError(f"Agent '{agent.id}' already exists.")
 
             if self.get_by_slug(agent.tenant_id, agent.slug) is not None:
-                raise ValueError(f"Agent slug '{agent.slug}' already exists in this tenant.")
+                raise ValueError(
+                    f"Agent slug '{agent.slug}' already exists in this tenant."
+                )
 
             self._agents[agent.id] = agent
             self._versions[agent.id] = []
@@ -51,7 +53,8 @@ class InMemoryAgentRepository(AgentRepository):
             return [
                 agent
                 for agent in self._agents.values()
-                if agent.tenant_id == tenant_id and (team_id is None or agent.team_id == team_id)
+                if agent.tenant_id == tenant_id
+                and (team_id is None or agent.team_id == team_id)
             ]
 
     def add_version(self, version: AgentVersion) -> None:
@@ -62,7 +65,9 @@ class InMemoryAgentRepository(AgentRepository):
             versions = self._versions[version.agent_id]
 
             if any(existing.version == version.version for existing in versions):
-                raise ValueError(f"Version '{version.version}' already exists for this agent.")
+                raise ValueError(
+                    f"Version '{version.version}' already exists for this agent."
+                )
 
             versions.append(version)
 

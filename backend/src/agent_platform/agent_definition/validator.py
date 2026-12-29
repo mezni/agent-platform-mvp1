@@ -15,16 +15,21 @@ def validate_agent_definition(definition: AgentDefinition) -> list[str]:
 
     if definition.security.allow_sensitive_data:
         warnings.append(
-            "Sensitive data access is declared. Additional policy authorization is required."
+            "Sensitive data access is declared. "
+            "Additional policy authorization is required."
         )
 
     for tool in definition.tools:
         if ToolPermission.WRITE in tool.permissions and not tool.requires_approval:
-            warnings.append(f"Tool '{tool.name}' has write permission without explicit approval.")
+            warnings.append(
+                f"Tool '{tool.name}' has write permission without explicit approval."
+            )
 
     if AgentCapability.CODE_GENERATION in definition.capabilities and not any(
         ToolPermission.WRITE in tool.permissions for tool in definition.tools
     ):
-        warnings.append("Code generation is declared but no write-capable tool is configured.")
+        warnings.append(
+            "Code generation is declared but no write-capable tool is configured."
+        )
 
     return warnings

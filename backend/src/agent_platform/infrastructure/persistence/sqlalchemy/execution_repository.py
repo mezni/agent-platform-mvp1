@@ -8,7 +8,6 @@ from agent_platform.domain.repositories import ExecutionRepository
 from agent_platform.infrastructure.persistence.sqlalchemy.execution_model import (
     ExecutionModel,
 )
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -93,8 +92,12 @@ class PostgresExecutionRepository(ExecutionRepository):
             task=model.task,
             status=ExecutionStatus(model.status),
             created_at=created_at,
-            started_at=PostgresExecutionRepository._ensure_optional_aware(model.started_at),
-            completed_at=PostgresExecutionRepository._ensure_optional_aware(model.completed_at),
+            started_at=PostgresExecutionRepository._ensure_optional_aware(
+                model.started_at
+            ),
+            completed_at=PostgresExecutionRepository._ensure_optional_aware(
+                model.completed_at
+            ),
             failure_reason=model.failure_reason,
         )
 

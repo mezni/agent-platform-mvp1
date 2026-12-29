@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import pytest
+
 from agent_platform.authorization import ActorContext
 from agent_platform.identity.local_provider import (
     DisabledIdentityError,

@@ -12,10 +12,10 @@ from agent_platform.domain.exceptions import (
 
 __all__ = [
     "AgentStatus",
-    "ExecutionStatus",
-    "TraceEventType",
     "DomainError",
+    "ExecutionStatus",
     "InvalidAgentError",
     "InvalidAgentVersionError",
     "InvalidExecutionTransitionError",
+    "TraceEventType",
 ]

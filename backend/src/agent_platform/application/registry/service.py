@@ -102,12 +102,16 @@ class AgentRegistryService:
         definition = load_agent_definition(command.definition_path)
 
         if definition.slug != agent.slug:
-            raise InvalidAgentError("A new version must preserve the registered agent slug.")
+            raise InvalidAgentError(
+                "A new version must preserve the registered agent slug."
+            )
 
         existing_versions = self._repository.get_versions(agent.id)
 
         if any(item.version == definition.version for item in existing_versions):
-            raise AgentVersionAlreadyExistsError(f"Version '{definition.version}' already exists.")
+            raise AgentVersionAlreadyExistsError(
+                f"Version '{definition.version}' already exists."
+            )
 
         version = self._build_version(
             agent_id=agent.id,

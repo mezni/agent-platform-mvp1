@@ -32,7 +32,9 @@ class DevelopmentActorResolver:
         environment: str,
     ) -> None:
         if environment != "development":
-            raise ValueError("DevelopmentActorResolver can only be used in development.")
+            raise ValueError(
+                "DevelopmentActorResolver can only be used in development."
+            )
 
         if not subject.strip():
             raise ValueError("A development identity subject is required.")
@@ -48,7 +50,9 @@ class DevelopmentActorResolver:
         try:
             identity = self._identity_service.resolve_identity(subject)
         except (UnknownIdentityError, DisabledIdentityError, ValueError) as exc:
-            raise McpAuthenticationError("The configured development identity is invalid.") from exc
+            raise McpAuthenticationError(
+                "The configured development identity is invalid."
+            ) from exc
 
         return ActorContext.from_identity(identity)
 
@@ -74,7 +78,9 @@ class VerifiedTokenActorResolver:
         subject = access_token.subject
 
         if not subject or not subject.strip():
-            raise McpAuthenticationError("The verified access token has no user subject.")
+            raise McpAuthenticationError(
+                "The verified access token has no user subject."
+            )
 
         try:
             identity = self._identity_service.resolve_identity(subject)

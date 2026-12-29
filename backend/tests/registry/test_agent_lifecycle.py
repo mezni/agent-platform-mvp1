@@ -1,4 +1,5 @@
 import pytest
+
 from agent_platform.application.registry.commands import (
     ChangeAgentStatusCommand,
     RegisterAgentCommand,

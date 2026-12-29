@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 import pytest
+
 from agent_platform.domain.entities import Execution
 from agent_platform.domain.enums import ExecutionStatus
 from agent_platform.domain.exceptions import InvalidExecutionTransitionError

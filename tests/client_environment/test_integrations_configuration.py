@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT_DIR = Path(__file__).resolve().parents[2]
 CLIENT_DIR = ROOT_DIR / "environments" / "clients" / "insurance-demo"
 CONFIG_PATH = CLIENT_DIR / "integrations.yaml"

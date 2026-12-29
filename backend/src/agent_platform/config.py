@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -16,13 +17,20 @@ class Settings(BaseSettings):
     environment: str = "development"
 
     database_url: str = Field(
-        default="postgresql+asyncpg://agent_platform:local-dev-only@localhost:5434/agent_platform",
+        default="postgresql+psycopg://agent_platform:local-dev-only@localhost:5434/agent_platform",
         validation_alias="PLATFORM_DATABASE_URL",
     )
 
     cors_origins: list[str] = Field(
         default=["http://localhost:5173"],
         validation_alias="PLATFORM_CORS_ORIGINS",
+    )
+
+    identity_dir: Path = Field(
+        default=(
+            Path(__file__).resolve().parents[3] / "environments/clients/insurance-demo/identity"
+        ),
+        validation_alias="PLATFORM_IDENTITY_DIR",
     )
 
 

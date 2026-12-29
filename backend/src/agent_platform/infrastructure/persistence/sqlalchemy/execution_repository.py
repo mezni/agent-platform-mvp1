@@ -90,6 +90,7 @@ class PostgresExecutionRepository(ExecutionRepository):
             agent_id=model.agent_id,
             agent_version_id=model.agent_version_id,
             requested_by=model.requested_by,
+            task=model.task,
             status=ExecutionStatus(model.status),
             created_at=created_at,
             started_at=PostgresExecutionRepository._ensure_optional_aware(model.started_at),

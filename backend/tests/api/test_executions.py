@@ -61,6 +61,7 @@ def test_create_execution_returns_accepted(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 
@@ -81,6 +82,7 @@ def test_create_execution_requires_identity(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 
@@ -96,6 +98,7 @@ def test_create_execution_rejects_unknown_identity(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 
@@ -111,6 +114,7 @@ def test_create_execution_rejects_disabled_identity(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 
@@ -127,6 +131,7 @@ def test_create_execution_requires_team_permission(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 
@@ -160,6 +165,7 @@ def test_get_execution_returns_execution_to_team_reader(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 
@@ -184,6 +190,7 @@ def test_get_execution_hides_execution_from_other_team(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 
@@ -207,6 +214,7 @@ def test_list_executions_returns_team_executions(api_client):
         json={
             "agent_id": str(agent.id),
             "agent_version_id": str(version.id),
+            "task": "Review the insurance contracts API.",
         },
     )
 

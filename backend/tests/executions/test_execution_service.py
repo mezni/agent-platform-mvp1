@@ -231,7 +231,8 @@ def test_get_execution_success(service, repositories):
     _, execution_repository, agent, version = repositories
     actor = make_actor()
 
-    execution = Execution(task="Review the insurance contracts API.",
+    execution = Execution(
+        task="Review the insurance contracts API.",
         tenant_id=actor.tenant_id,
         team_id=agent.team_id,
         agent_id=agent.id,
@@ -251,7 +252,8 @@ def test_get_execution_success(service, repositories):
 def test_get_execution_rejects_another_tenant(service, repositories):
     _, execution_repository, agent, version = repositories
 
-    execution = Execution(task="Review the insurance contracts API.",
+    execution = Execution(
+        task="Review the insurance contracts API.",
         tenant_id=TENANT_ID,
         team_id=agent.team_id,
         agent_id=agent.id,
@@ -272,7 +274,8 @@ def test_get_execution_rejects_another_tenant(service, repositories):
 def test_get_execution_requires_read_permission(service, repositories):
     _, execution_repository, agent, version = repositories
 
-    execution = Execution(task="Review the insurance contracts API.",
+    execution = Execution(
+        task="Review the insurance contracts API.",
         tenant_id=TENANT_ID,
         team_id=agent.team_id,
         agent_id=agent.id,
@@ -299,7 +302,8 @@ def test_list_executions_returns_authorized_team_records(
     _, execution_repository, agent, version = repositories
     actor = make_actor()
 
-    execution = Execution(task="Review the insurance contracts API.",
+    execution = Execution(
+        task="Review the insurance contracts API.",
         tenant_id=TENANT_ID,
         team_id=agent.team_id,
         agent_id=agent.id,

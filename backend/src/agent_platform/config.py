@@ -33,6 +33,11 @@ class Settings(BaseSettings):
         validation_alias="PLATFORM_IDENTITY_DIR",
     )
 
+    mcp_demo_subject: str = Field(
+        default="local|alice",
+        validation_alias="PLATFORM_MCP_DEMO_SUBJECT",
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:

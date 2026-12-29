@@ -6,7 +6,6 @@ from agent_platform.identity.local_provider import (
     DisabledIdentityError,
     UnknownIdentityError,
 )
-from agent_platform.identity.service import IdentityService
 
 
 def get_execution_service(request: Request) -> ExecutionService:
@@ -17,12 +16,6 @@ def get_execution_service(request: Request) -> ExecutionService:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Execution service is not configured.",
         )
-
-    # Inject the execution queue from application state
-    if not hasattr(service, "_execution_queue") or service._execution_queue is None:
-        execution_queue = getattr(request.app.state, "execution_queue", None)
-        if execution_queue is not None:
-            service._execution_queue = execution_queue
 
     return service
 

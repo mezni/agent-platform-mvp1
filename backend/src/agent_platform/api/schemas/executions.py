@@ -38,3 +38,4 @@ class ExecutionResponse(BaseModel):
     started_at: datetime | None
     completed_at: datetime | None
     failure_reason: str | None
+    output: str | None

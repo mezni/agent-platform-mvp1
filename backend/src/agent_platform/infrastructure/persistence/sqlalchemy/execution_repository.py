@@ -10,6 +10,7 @@ from agent_platform.infrastructure.persistence.sqlalchemy.execution_model import
 )
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy import CheckConstraint, DateTime, Index, String, Text, Uuid
 
 
 class PostgresExecutionRepository(ExecutionRepository):
@@ -34,6 +35,7 @@ class PostgresExecutionRepository(ExecutionRepository):
                 started_at=execution.started_at,
                 completed_at=execution.completed_at,
                 failure_reason=execution.failure_reason,
+                output=execution.output,
             )
 
             session.add(model)
@@ -99,6 +101,7 @@ class PostgresExecutionRepository(ExecutionRepository):
                 model.completed_at
             ),
             failure_reason=model.failure_reason,
+            output=model.output,
         )
 
     @staticmethod
@@ -123,6 +126,7 @@ class PostgresExecutionRepository(ExecutionRepository):
             model.started_at = execution.started_at
             model.completed_at = execution.completed_at
             model.failure_reason = execution.failure_reason
+            model.output = execution.output
 
             session.commit()
 

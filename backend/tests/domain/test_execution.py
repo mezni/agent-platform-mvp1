@@ -27,9 +27,11 @@ def test_execution_lifecycle_success() -> None:
     assert execution.status == ExecutionStatus.RUNNING
     assert execution.started_at is not None
 
-    execution.succeed()
+    execution.succeed("Execution completed successfully")
     assert execution.status == ExecutionStatus.SUCCEEDED
     assert execution.completed_at is not None
+    assert execution.output == "Execution completed successfully"
+    assert execution.failure_reason is None
 
 
 def test_execution_failure() -> None:
@@ -70,3 +72,26 @@ def test_failure_requires_reason() -> None:
 
     with pytest.raises(InvalidExecutionTransitionError):
         execution.fail(" ")
+
+def test_execution_success_rejects_empty_output() -> None:
+    execution = create_execution()
+    execution.start()
+
+    with pytest.raises(InvalidExecutionTransitionError):
+        execution.succeed(" ")
+
+
+def test_execution_success_rejects_output_over_limit() -> None:
+    execution = create_execution()
+    execution.start()
+
+    with pytest.raises(InvalidExecutionTransitionError):
+        execution.succeed("x" * 20_001)
+
+
+def test_execution_failure_does_not_keep_output() -> None:
+    execution = create_execution()
+    execution.start()
+    execution.fail("Runtime failure")
+
+    assert execution.output is None

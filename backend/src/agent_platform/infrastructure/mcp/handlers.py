@@ -159,6 +159,7 @@ def register_mcp_tools(
             started_at=execution.started_at,
             completed_at=execution.completed_at,
             failure_reason=execution.failure_reason,
+            output=execution.output,
         )
 
     server.add_tool(

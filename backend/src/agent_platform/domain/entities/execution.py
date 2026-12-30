@@ -21,6 +21,7 @@ class Execution:
     started_at: datetime | None = None
     completed_at: datetime | None = None
     failure_reason: str | None = None
+    output: str | None = None
 
     def __post_init__(self) -> None:
         if self.created_at.tzinfo is None:
@@ -47,13 +48,27 @@ class Execution:
         self.status = ExecutionStatus.RUNNING
         self.started_at = utc_now()
 
-    def succeed(self) -> None:
+    def succeed(self, output: str) -> None:
         if self.status != ExecutionStatus.RUNNING:
             raise InvalidExecutionTransitionError(
                 f"Cannot complete execution from status: {self.status.value}"
             )
 
+        if not isinstance(output, str) or not output.strip():
+            raise InvalidExecutionTransitionError(
+                "Execution output cannot be empty."
+            )
+
+        normalized_output = output.strip()
+
+        if len(normalized_output) > 20_000:
+            raise InvalidExecutionTransitionError(
+                "Execution output cannot exceed 20000 characters."
+            )
+
         self.status = ExecutionStatus.SUCCEEDED
+        self.output = normalized_output
+        self.failure_reason = None
         self.completed_at = utc_now()
 
     def fail(self, reason: str) -> None:
@@ -68,6 +83,7 @@ class Execution:
         if not reason or not reason.strip():
             raise InvalidExecutionTransitionError("Failure reason cannot be empty.")
 
+        self.output = None
         self.status = ExecutionStatus.FAILED
         self.failure_reason = reason.strip()[:2000]
         self.completed_at = utc_now()
@@ -81,5 +97,6 @@ class Execution:
                 f"Cannot cancel execution from status: {self.status.value}"
             )
 
+        self.output = None
         self.status = ExecutionStatus.CANCELLED
         self.completed_at = utc_now()

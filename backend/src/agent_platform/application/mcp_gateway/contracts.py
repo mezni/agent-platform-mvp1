@@ -70,3 +70,4 @@ class ExecutionDetails(ExecutionSubmission):
     started_at: datetime | None = None
     completed_at: datetime | None = None
     failure_reason: str | None = None
+    output: str | None = None

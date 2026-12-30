@@ -58,7 +58,10 @@ class ExecutionModel(Base):
         String(2000),
         nullable=True,
     )
-
+    output: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,  
+    )
     __table_args__ = (
         Index(
             "ix_executions_tenant_team_created",

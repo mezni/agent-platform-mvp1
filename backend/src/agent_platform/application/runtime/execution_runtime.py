@@ -64,7 +64,7 @@ class ExecutionRuntimeService:
                 failure_reason=execution.failure_reason,
             )
 
-        execution.succeed()
+        execution.succeed(engine_result.output)
         self._execution_repository.update(execution)
 
         return RuntimeResult(
